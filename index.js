@@ -28,6 +28,7 @@ export async function connectToMongoDB() {
 const connectedClient = await connectToMongoDB()
 const database = connectedClient.db('HairCutterDB');
 const services = database.collection('services');
+const users = database.collection('user');
 
 
 
@@ -73,6 +74,12 @@ app.delete('/services/:id', async (req, res) => {
   }
 
   const result = await services.deleteOne({ _id: new ObjectId(id) });
+  res.send(result);
+});
+
+app.get('/users', async (req, res) => {
+  const cursor = users.find({});
+  const result = await cursor.toArray();
   res.send(result);
 });
 
