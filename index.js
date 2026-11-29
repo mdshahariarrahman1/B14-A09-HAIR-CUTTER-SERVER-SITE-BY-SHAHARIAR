@@ -83,6 +83,19 @@ app.get('/users', async (req, res) => {
   res.send(result);
 });
 
+app.get('/users/:id', async (req, res) => {
+  const result = await users.findOne({ _id: new ObjectId(req.params.id) });
+  res.send(result);
+});
+
+app.patch('/users/:id', async (req, res) => {
+  const { name, phone, image } = req.body;
+  const result = await users.updateOne(
+    { _id: new ObjectId(req.params.id) },
+    { $set: { name, phone, ...(image && { image }) } }
+  );
+  res.send(result);
+});
 app.listen(PORT, () => {
   console.log(`Server is running on port ${PORT}`);
 });
