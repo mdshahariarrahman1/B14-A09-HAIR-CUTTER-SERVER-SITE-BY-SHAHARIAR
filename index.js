@@ -89,12 +89,30 @@ app.get('/users/:id', async (req, res) => {
 });
 
 app.patch('/users/:id', async (req, res) => {
-  const { name, phone, image } = req.body;
-  const result = await users.updateOne(
-    { _id: new ObjectId(req.params.id) },
-    { $set: { name, phone, ...(image && { image }) } }
-  );
-  res.send(result);
+  try {
+    const { name, phone, image, role } = req.body;
+    const { id } = req.params;
+
+    if (!ObjectId.isValid(id)) {
+      return res.status(400).send({ message: 'Invalid user ID' });
+    }
+
+    const updateData = {
+      ...(name && { name }),
+      ...(phone && { phone }),
+      ...(image && { image }),
+      ...(role === 'admin' && { role: 'admin' }),
+    };
+
+    const result = await users.updateOne(
+      { _id: new ObjectId(id) },
+      { $set: updateData }
+    );
+
+    res.send(result);
+  } catch (error) {
+    res.status(500).send({ message: 'Failed to update user' });
+  }
 });
 app.listen(PORT, () => {
   console.log(`Server is running on port ${PORT}`);
